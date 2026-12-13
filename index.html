@@ -1,26 +1,41 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stylista · Atelier de couture</title>
-<link rel="icon" href="room0.webp">
-<link rel="stylesheet" href="style.css">
-<header><div class="logo">Stylista<sup>✦</sup></div>
-<nav><button class="active" data-i="hanger" onclick="atelier()">Atelier</button><button data-i="cup" onclick="missions()">Défis</button><button data-i="book" onclick="album()">Album</button></nav>
-<aside><strong id="stars"></strong><button data-i="help" aria-label="Aide" onclick="help()"></button></aside></header>
-<main><section id="scene">
-<div class="tools"><button data-i="undo" aria-label="Annuler" onclick="back()" id="undo"></button><button data-i="redo" aria-label="Rétablir" onclick="forward()" id="redo"></button></div>
-<button class="zoom" data-i="zoom" aria-label="Zoom" onclick="scene.classList.toggle('closeup')"></button>
-<div id="locationName"></div><canvas id="model"></canvas>
-<button class="person" data-i="user" onclick="casting()"><span id="who"></span> ⌄</button>
+<title>Stylista · Les ateliers</title>
+<link rel="icon" href="room0.webp"><link rel="stylesheet" href="style.css?v=3">
+<main>
+<section id="scene">
+<header>
+<div class="logo">Stylista<div id="locationName"></div></div>
+<nav>
+<button onclick="missions()" data-i="cup" aria-label="Parcours"><span>Parcours</span></button>
+<button onclick="album()" data-i="book" aria-label="Album"><span>Album</span></button>
+<strong id="stars"></strong>
+<button onclick="help()" data-i="help" aria-label="Aide"></button>
+</nav>
+</header>
+<button id="brief" onclick="missions()"></button>
+<div id="stage">
+<canvas id="model" aria-label="Mannequin"></canvas>
+<div class="selector"><button onclick="cycle(-1)" aria-label="Mannequin précédent">‹</button>
+<button class="person" onclick="casting()"><span id="who">Préparation…</span></button>
+<button onclick="cycle(1)" aria-label="Mannequin suivant">›</button></div>
+</div>
+<div class="tools"><button data-i="undo" aria-label="Annuler" onclick="back()" id="undo"></button><button data-i="redo" aria-label="Rétablir" onclick="forward()" id="redo"></button>
+<button data-i="zoom" aria-label="Zoom" onclick="scene.classList.toggle('closeup')"></button>
+<button data-i="shuffle" aria-label="Tenue aléatoire" onclick="randomize()"></button></div>
 </section>
 <article>
-<button id="brief" onclick="missions()"></button>
-<div class="row"><h1>Vestiaire</h1><button data-i="shuffle" onclick="randomize()">Aléatoire</button></div>
-<div id="categories"><button onclick="category(0)">Tenues</button><button onclick="category(1)">Hauts</button><button onclick="category(2)">Bas</button><button onclick="category(3)">Accessoires</button></div>
-<div id="pieces" hidden></div><div id="clothes"><div><div id="cuts"></div></div>
-<div><h2>Couleur <span id="shade"></span></h2><div id="colors"></div></div>
-<div><h2>Motif <span id="printName"></span></h2><div id="patterns"></div></div>
-</div><button id="go" class="primary" data-i="spark" onclick="present()"></button>
+<div class="panel">
+<section class="legend">Vestiaire</section>
+<div id="categories"><button data-i="hanger" onclick="category(0)">Tenues</button><button data-i="shirt" onclick="category(1)">Hauts</button><button data-i="skirt" onclick="category(2)">Bas</button><button data-i="bag" onclick="category(3)">Accessoires</button></div>
+<div id="pieces" hidden></div>
+<div id="clothes">
+<div class="wheel"><button aria-label="Coupe précédente" onclick="spin(-1)">‹</button><div id="cuts"></div><button aria-label="Coupe suivante" onclick="spin(1)">›</button></div>
+<div class="fabric"><h2>Couleur <span id="shade"></span></h2><div id="colors"></div></div>
+<div class="fabric"><h2>Motif <span id="printName"></span></h2><div id="patterns"></div></div>
+</div></div>
+<button id="go" class="primary" data-i="spark" onclick="present()">Défilé</button>
 </article></main>
 <dialog id="modal"><button class="exit" onclick="modal.close()" aria-label="Fermer">×</button><div id="body"></div></dialog>
 <div id="warning" role="status"></div>
-<script src="wardrobe.js"></script><script src="game.js"></script></html>
+<script src="wardrobe.js?v=3"></script><script src="game.js?v=3"></script></html>

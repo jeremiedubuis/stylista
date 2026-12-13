@@ -1,4 +1,7 @@
 const paths={
+ shirt:'M8 3Q12 10 16 3L22 7 19 12 17 11V21H7V11L5 12 2 7Z',
+ skirt:'M7 3H17L18 8 22 20Q12 23 2 20L6 8ZM6 7H18M10 8L8 20M14 8L16 20',
+ bag:'M4 8H20L22 21H2ZM8 10V6A4 4 0 0 1 16 6V10',
  hanger:'M10 6a2.3 2.3 0 1 1 3 2.2L12 10 2 17q-1 2 2 2h16q3 0 2-2L12 10',
  cup:'M6 3h12v5q0 7-6 7T6 8zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10',
  book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
@@ -33,7 +36,7 @@ const jobs=[
  ['Premier rang','Pantalon · Rose ou violet · Pois',[2],[0,5],[1]],
  ['Grand final','Jupe longue · Rouge ou rose · Uni',[1],[1,0],[0]]
 ]
-const images=names.map((_,i)=>Object.assign(new Image(),{src:i+'.webp'}))
+const images=names.map((_,i)=>Object.assign(new Image(),{src:i+'.webp?v=3'}))
 const canvas=()=>document.createElement('canvas')
 function fabric(n,preview=false){
  const c=canvas(),x=c.getContext('2d',{willReadFrequently:true})
@@ -113,7 +116,7 @@ async function start(){
  }catch{offline()}
  state.look=expand(state.look)
  state.saved=state.saved.map(expand)
- render()
+ render();document.body.classList.add("ready")
 }
 function choices(el,items,index,decorate){
  el.replaceChildren()
@@ -132,15 +135,15 @@ function render(){
  who.textContent=names[face];shade.textContent=shades[color];printName.textContent=prints[print]
  undo.disabled=!past.length;redo.disabled=!future.length
  brief.innerHTML=j<0?'<small>Atelier libre</small><b>Carte blanche</b><span>Choisir un défi →</span>':
- '<small>Mission '+String(j+1).padStart(2,'0')+' / 12 · À composer · Bas</small><b>'+jobs[j][0]+'</b><span>'+jobs[j][1].split(' · ').map((v,i)=>'<em class="'+(jobs[j][i+2].includes(state.look[i+1])?'met':'')+'">'+v+'</em>').join('')+'</span>'
- go.innerHTML=icon('spark')+(j<0?'Ajouter à l’album':'Présenter ma création')
+ '<small>Mission '+String(j+1).padStart(2,'0')+' / 12</small><b>'+jobs[j][0]+'</b><label>Objectifs du bas</label><span>'+jobs[j][1].split(' · ').map((v,i)=>'<em class="'+(jobs[j][i+2].includes(state.look[i+1])?'met':'')+'">'+v+'</em>').join('')+'</span><footer>'+jobs.map((_,i)=>'<u class="'+(i===j?'here':state.best[i]>=2?'won':'')+'"></u>').join('')+'</footer>'
+ go.innerHTML=icon('spark')+(j<0?'Ajouter à l’album':'Sur le podium')
  draw(state.look,model)
  wardrobe()
 }
 function update(){save();render()}
 function change(look){
  if(String(look)===String(state.look))return
- past.push(state.look);future.length=0;state.look=look;update()
+ past.push(state.look);future.length=0;state.look=look;update();glint()
 }
 function back(){if(past.length){future.push(state.look);state.look=past.pop();update()}}
 function forward(){if(future.length){past.push(state.look);state.look=future.pop();update()}}
@@ -162,8 +165,12 @@ function casting(){
 }
 function selectJob(j){state.job=j;update();atelier()}
 function missions(){
- popup('<h1>Les défis</h1><p>Décroche deux étoiles pour ouvrir le défi suivant.</p><button class="primary" onclick="selectJob(-1)">Création libre</button>'+
- jobs.map(([name],i)=>'<button class="list" onclick="selectJob('+i+')" '+(i&&!(state.best[i-1]>=2)?'disabled':'')+'>'+ (i+1)+'. '+name+'<span>'+('★'.repeat(state.best[i]||0)|| (i&&!(state.best[i-1]>=2)?'Verrouillé':'Jouer'))+'</span></button>').join(''))
+ popup('<small>Tour de mode</small><h1>Mon parcours</h1><p>Deux étoiles pour passer au défi suivant.</p><button class="primary" onclick="selectJob(-1)">Création libre</button>'+
+ rooms.map((room,r)=>'<div class="city" style="background-image:linear-gradient(90deg,#091c20ca,transparent),url(room'+r+'.webp?v=3)">'+room+'</div>'+
+ jobs.slice(3*r,3*r+3).map(([name],n)=>{
+  const i=3*r+n,locked=i&&!(state.best[i-1]>=2)
+  return '<button class="list" onclick="selectJob('+i+')" '+(locked?'disabled':'')+'>'+(i+1)+'. '+name+'<span>'+(locked?'Verrouillé':'★'.repeat(state.best[i]||0)||'Jouer')+'</span></button>'
+ }).join('')).join(''))
 }
 function present(){
  const {job:j,look}=state
@@ -205,6 +212,6 @@ function runway(i){
  modal.querySelector('.show').append(draw(look))
 }
 function help(){
- popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque critère vaut une étoile. Deux étoiles ouvrent le défi suivant. Vise les 36 étoiles !</p><p>Touche le prénom pour changer de mannequin. Les trois critères portent sur le bas. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Défis, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
+ popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque critère vaut une étoile. Deux étoiles ouvrent le défi suivant. Vise les 36 étoiles !</p><p>Touche la silhouette pour sélectionner une pièce ou le prénom pour changer de mannequin. Les trois critères portent sur le bas. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Parcours, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
 }
 start().catch(()=>warning.textContent='Impossible de charger les illustrations. Recharge la page.')

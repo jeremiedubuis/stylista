@@ -1,33 +1,50 @@
 const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
 ;(async()=>{
-let browser=await chromium.launch({executablePath:process.env.CHROMIUM})
-try{
-const p=await browser.newPage({viewport:{width:1366,height:850}})
-p.on('pageerror',console.error)
-p.on('console',m=>console.log(m.text()))
-await p.goto('http://127.0.0.1:8000')
-await p.waitForSelector('#cuts button',{timeout:5000})
-await p.click('#patterns button:nth-child(4)')
-await p.click('#go')
-await p.click('dialog .primary')
-await p.waitForTimeout(300)
-await p.reload()
-await p.waitForSelector('#cuts button')
-console.log(await p.locator('#brief').innerText(),await p.locator('#stars').innerText())
-if(!(await p.locator("#brief").innerText()).includes("02"))throw Error("reload")
-await p.setViewportSize({width:375,height:812})
-await p.click('.person');await p.click('.tile:last-child')
-await p.click('#undo');await p.click('#redo')
-await p.click('nav button:last-child');await p.click('dialog .primary');await p.click('dialog .primary')
-console.log(await p.locator('dialog').innerText())
-await p.click(".exit")
-for(let i=1;i<12;i++){
- const answer=[[1,4,5],[2,1,2],[0,6,1],[2,7,4],[1,3,3],[0,4,2],[0,2,0],[1,7,5],[0,6,4],[2,0,1],[1,1,0]][i-1]
- for(const [j,id] of ["cuts","colors","patterns"].entries())await p.locator("#"+id+" button").nth(answer[j]).click({timeout:4000})
- await p.click("#go");console.log(i+1,await p.locator("#stars").innerText());await p.click("dialog .primary")
-}
-await p.waitForTimeout(300)
-await p.reload();await p.waitForSelector("#cuts button");if(await p.locator("#stars").innerText()!=="36")throw Error("score")
-await p.click("nav button:nth-child(2)");await p.click("dialog .primary");await p.click("#go");console.log(await p.locator("dialog h1").innerText())
-}finally{await browser.close()}
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{
+  const p=await browser.newPage({viewport:{width:1366,height:850}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(15000)
+  await p.goto(process.env.URL||'http://127.0.0.1:8000')
+  const ready=()=>p.waitForSelector('body.ready')
+  await ready()
+  // Simulate the original four-slot save on disk.
+  await p.evaluate(()=>new Promise((resolve,reject)=>{
+   const tx=db.transaction('atelier','readwrite')
+   tx.objectStore('atelier').put({job:0,best:[1],look:[0,0,0,0],saved:[[1,1,1,1]]},'partie')
+   tx.oncomplete=()=>resolve();tx.onerror=reject
+  }))
+  await p.reload();await ready()
+  assert.equal(await p.evaluate(()=>state.saved[0].length),11)
+  const click=s=>p.click(s)
+  await click('.person');await click('.tile:last-child')
+  await click('#undo');await click('#redo')
+  await click('#categories button:nth-child(2)');await click('.wheel>button:last-child')
+  await click('#categories button:last-child')
+  for(let i=1;i<=4;i++)await click('#pieces div:nth-of-type('+i+') button:nth-child(2)')
+  await click('#categories button:nth-child(3)')
+  const solutions=[[0,0,3],[1,4,5],[2,1,2],[0,6,1],[2,7,4],[1,3,3],[0,4,2],[0,2,0],[1,7,5],[0,6,4],[2,0,1],[1,1,0]]
+  for(const [i,[cut,color,print]] of solutions.entries()){
+   if(i===1){
+    await p.reload();await ready()
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(4)),[1,0,0,1,1,1,1])
+    await p.setViewportSize({width:375,height:812})
+   }
+   assert.match(await p.locator('#scene').getAttribute('style'),new RegExp('room'+Math.floor(i/3)))
+   for(let n=0;n<2&&await p.evaluate(()=>state.look[1])!==cut;n++)await click('.wheel>button:last-child')
+   await p.locator('#colors button').nth(color).click()
+   await p.locator('#patterns button').nth(print).click()
+   await click('#go')
+   assert.equal(await p.locator('#stars').innerText(),String((i+1)*3))
+   await click('dialog .primary')
+  }
+  await click('dialog .primary')
+  await click('.exit')
+  await click('nav button:first-child');await click('dialog .primary');await click('#go')
+  assert.equal(await p.locator('dialog h1').innerText(),'Dans ton album')
+  assert.deepEqual(errors,[])
+  console.log('Passed migration, layered outfits, all 12 levels, runway and free mode')
+ }finally{await browser.close()}
 })()
