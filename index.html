@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stylista · Les ateliers</title>
-<link rel="icon" href="room0.webp"><link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="room0.webp"><link rel="stylesheet" href="style.css?v=4">
 <main>
 <section id="scene">
 <header>
@@ -27,7 +27,7 @@
 <article>
 <div class="panel">
 <section class="legend">Vestiaire</section>
-<div id="categories"><button data-i="hanger" onclick="category(0)">Tenues</button><button data-i="shirt" onclick="category(1)">Hauts</button><button data-i="skirt" onclick="category(2)">Bas</button><button data-i="bag" onclick="category(3)">Accessoires</button></div>
+<div id="categories"><button data-i="hanger" onclick="category(0)">Tenues</button><button data-i="shirt" onclick="category(1)">Hauts</button><button data-i="skirt" onclick="category(2)">Bas</button><button data-i="bag" onclick="category(3)">Accessoires</button><button data-i="shoe" onclick="category(4)">Chaussures</button></div>
 <div id="pieces" hidden></div>
 <div id="clothes">
 <div class="wheel"><button aria-label="Coupe précédente" onclick="spin(-1)">‹</button><div id="cuts"></div><button aria-label="Coupe suivante" onclick="spin(1)">›</button></div>
@@ -38,4 +38,4 @@
 </article></main>
 <dialog id="modal"><button class="exit" onclick="modal.close()" aria-label="Fermer">×</button><div id="body"></div></dialog>
 <div id="warning" role="status"></div>
-<script src="wardrobe.js?v=3"></script><script src="game.js?v=3"></script></html>
+<script src="details.js?v=4"></script><script src="wardrobe.js?v=4"></script><script src="game.js?v=4"></script></html>

@@ -17,19 +17,19 @@ const assert=require('node:assert/strict')
    tx.oncomplete=()=>resolve();tx.onerror=reject
   }))
   await p.reload();await ready()
-  assert.equal(await p.evaluate(()=>state.saved[0].length),11)
+  assert.equal(await p.evaluate(()=>state.saved[0].length),16)
   const click=s=>p.click(s)
   await click('.person');await click('.tile:last-child')
   await click('#undo');await click('#redo')
   await click('#categories button:nth-child(2)');await click('.wheel>button:last-child')
-  await click('#categories button:last-child')
+  await click('#categories button:nth-child(4)')
   for(let i=1;i<=4;i++)await click('#pieces div:nth-of-type('+i+') button:nth-child(2)')
   await click('#categories button:nth-child(3)')
   const solutions=[[0,0,3],[1,4,5],[2,1,2],[0,6,1],[2,7,4],[1,3,3],[0,4,2],[0,2,0],[1,7,5],[0,6,4],[2,0,1],[1,1,0]]
   for(const [i,[cut,color,print]] of solutions.entries()){
    if(i===1){
     await p.reload();await ready()
-    assert.deepEqual(await p.evaluate(()=>state.look.slice(4)),[1,0,0,1,1,1,1])
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(4,11)),[1,0,0,1,1,1,1])
     await p.setViewportSize({width:375,height:812})
    }
    assert.match(await p.locator('#scene').getAttribute('style'),new RegExp('room'+Math.floor(i/3)))
@@ -40,11 +40,25 @@ const assert=require('node:assert/strict')
    assert.equal(await p.locator('#stars').innerText(),String((i+1)*3))
    await click('dialog .primary')
   }
+  for(const [i,rows] of [[5,6],[3,7],[1,4]].entries()){
+   await click('#categories button:nth-child(4)')
+   for(const row of rows)await click('#pieces div:nth-of-type('+row+') button:nth-child(3)')
+   await click('#categories button:last-child')
+   await click('#pieces div:first-of-type button:nth-child('+[2,4,3][i]+')')
+   await click('#shoeColors button:nth-child(5)')
+   if(!i){
+    await p.reload();await ready()
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(11)),[2,2,0,1,4])
+   }
+   await click('#go')
+   assert.equal(await p.locator('#stars').innerText(),String(39+i*3))
+   await click('dialog .primary')
+  }
   await click('dialog .primary')
   await click('.exit')
   await click('nav button:first-child');await click('dialog .primary');await click('#go')
   assert.equal(await p.locator('dialog h1').innerText(),'Dans ton album')
   assert.deepEqual(errors,[])
-  console.log('Passed migration, layered outfits, all 12 levels, runway and free mode')
+  console.log('Passed migration, layered outfits, all 15 levels, runway and free mode')
  }finally{await browser.close()}
 })()

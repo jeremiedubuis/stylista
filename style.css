@@ -152,3 +152,11 @@ h2 span{float:none;display:block;font-size:12px;margin-top:4px}
  .primary{padding:9px}
  .tools{top:25%}
 }
+#pieces{overflow-y:auto;max-height:42vh;scrollbar-color:#d6b781 transparent;scrollbar-width:thin;padding:4px}
+#pieces:not(.shoes) button{height:clamp(38px,4.6vh,60px)}
+#pieces.shoes{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.shoes div{width:100%;justify-content:space-between}
+#pieces.shoes button{flex-direction:column;font-size:11px;gap:4px;height:auto;padding:6px 0}
+#pieces.shoes canvas{height:auto}
+#pieces #shoeColors button{width:10%;aspect-ratio:1;border-radius:50%;border:1px solid #fff5;padding:0}
+@media(max-width:600px){#categories button{flex-direction:column;font-size:10px;gap:2px;padding-bottom:4px}#pieces.shoes{gap:7px}#pieces.shoes h2{margin:0}}

@@ -2,7 +2,7 @@
 
 [Ouvrir le jeu](https://jeremiedubuis.github.io/stylista/)
 
-Dans quatre ateliers de mode, habille neuf mannequins et relève douze défis de couture. Deux étoiles débloquent le défi suivant. Le mode libre est accessible depuis **Parcours**. Retrouve tes créations dans **Album** et lance un défilé.
+Dans quatre ateliers de mode, habille neuf mannequins et relève quinze défis de couture. Deux étoiles débloquent le défi suivant. Le mode libre est accessible depuis **Parcours**. Retrouve tes créations dans **Album** et lance un défilé.
 
 Les données sont enregistrées dans IndexedDB sur cet appareil. Effacer les données du site efface aussi les créations.
 
@@ -16,6 +16,6 @@ Pour tester le parcours complet avec Playwright installé, lancer le serveur sur
 
 ## Le vestiaire
 
-Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Les objectifs évaluent le bas. Quatre familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
+Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Les douze premiers défis évaluent le bas. Les trois derniers évaluent les chaussures et les accessoires. Touche les pieds pour choisir entre les classiques et trois modèles personnalisables en huit couleurs. Sept familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
 
 [Ordinateur](previews/desktop.jpg) · [Mobile](previews/phone.jpg)

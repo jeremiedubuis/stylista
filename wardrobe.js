@@ -1,4 +1,4 @@
-// Look slots: model, bottom/style/color/print, top/style/color/print, bag, hair, eyewear, necklace.
+// Look slots: model, bottom/style/color/print, top/style/color/print, bag, hair, eyewear, necklace, earrings, brooch, belt, shoes, shoe color.
 const extras=Object.assign(new Image(),{src:'extras.webp'})
 const tops=['Manches ballon','Col montant','Blazer']
 const bottoms=['Jupe midi','Jupe longue','Pantalon']
@@ -6,9 +6,14 @@ const accessories=[
  ['Sacs','Matelassé','Camel','Ébène'],
  ['Coiffure','Ruban','Pivoine','Diadème'],
  ['Lunettes','Rondes','Papillon','Aviateur'],
- ['Colliers','Perles','Chaîne','Pendentif']
+ ['Colliers','Perles','Chaîne','Pendentif'],
+ ['Boucles','Perles fines','Créoles','Rubis'],
+ ['Broches','Marguerite','Étoile jade','Étoile rose'],
+ ['Ceintures','Prune','Cognac','Or']
 ]
-function expand(l){return l.length===4?[...l,...l.slice(1),0,0,0,0]:l}
+function expand(l){const slots=l.length===4?[...l,...l.slice(1)]:[...l]
+ while(slots.length<16)slots.push(0)
+ return slots}
 // Per-sheet anchors measured on the 360 × 240 reference grid.
 const centers=[[-1,-1,-2],[1,0,-2],[0,0,0],[-4,-4,-3],[-1,-3,-5],[-3,-3,-3],[-3,-2,-2],[-5,-2,1],[-1,-1,-1]]
 const eyeHeight=[23,19,19,22,22,25,24,22,24]
@@ -29,7 +34,7 @@ function accessory(c,row,n,x,y,w){
  c.drawImage(extras,(n-1)*400,row*400,400,400,x-w/2,y-w/2,w,w)
 }
 function draw(look,target=canvas()){
- const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain]=expand(look)
+ const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain,ears,pin,belt,style,color]=expand(look)
  garment([f,b,bc,bp],target)
  const ctx=target.getContext('2d')
  if(t!==b||tc!==bc||tp!==bp){
@@ -62,6 +67,10 @@ function draw(look,target=canvas()){
   ctx.drawImage(upper,0,0,512,waist,0,0,512,waist)
  }
  const x=256+centers[f][t]*4.267,y=eyeHeight[f]*4.267
+ shoes(ctx,f,b,style,color)
+ if(belt)ornament(ctx,6,belt,x,f===2?341:350,1)
+ if(pin)ornament(ctx,5,pin,x-55,230,1)
+ if(ears)ornament(ctx,4,ears,x,y+27,1)
  if(chain)accessory(ctx,3,chain,x,180,105)
  if(bag)accessory(ctx,0,bag,396+centers[f][b]*4,639,184)
  if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?143:99)
@@ -69,19 +78,21 @@ function draw(look,target=canvas()){
  return target
 }
 let tab=2
-const rooms=['Paris','Côte d’Azur','Berlin','Milan']
+const rooms=['Paris','Côte d’Azur','Berlin','Milan','Finale couture']
 function category(n){tab=n;wardrobe()}
 function wardrobe(){
  const [face,b,bc,bp,t,tc,tp]=state.look
  const j=state.job
- const level=j<0?Math.min(11,state.best.filter(s=>s>=2).length):j
+ const level=j<0?Math.min(14,state.best.filter(s=>s>=2).length):j
  const room=Math.floor(level/3)
- scene.style.backgroundImage='url(room'+room+'.webp?v=3)'
+ scene.style.backgroundImage='url(room'+Math.min(room,3)+'.webp?v=3)'
  locationName.textContent=rooms[room]+' / '+(j<0?'Libre':'Niv. '+(j+1))
  const idx=tab===1?4:1
  const parts=[styles,tops,bottoms]
  for(const [i,button] of [...categories.children].entries())button.setAttribute('aria-pressed',i===tab)
- clothes.hidden=tab===3;pieces.hidden=tab!==3
+ clothes.hidden=tab>=3;pieces.hidden=tab<3
+ pieces.classList.toggle('shoes',tab===4)
+ if(tab===4)return shoeRack(face,b)
  if(tab===3){
   pieces.replaceChildren()
   accessories.forEach(([label,...items],row)=>{
@@ -91,7 +102,8 @@ function wardrobe(){
    choices(line,['Retirer',...items],7+row,(button,n,name)=>{
     if(!n){button.textContent='∅';return}
     const c=canvas();c.width=128;c.height=100
-    accessory(c.getContext('2d'),row,n,64,row===3?8:50,row===2?125:94)
+    if(row>=4)ornament(c.getContext("2d"),row,n,64,row===4?36:50,[1,1,1,1,.95,2,.9][row])
+    else accessory(c.getContext('2d'),row,n,64,row===3?8:50,row===2?125:94)
     button.append(c)
    })
    pieces.append(title,line)
@@ -124,7 +136,7 @@ function spin(step){
 model.onclick=e=>{
  const rect=model.getBoundingClientRect()
  const y=(e.clientY-rect.top)/rect.height
- category(y<.17?3:y<.35?1:2)
+ category(y<.17?3:y<.35?1:y>.88?4:2)
 }
 function glint(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
