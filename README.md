@@ -13,3 +13,9 @@ Depuis ce dossier, lancer `python3 -m http.server 8000` puis ouvrir http://local
 Les illustrations ont été générées pour Stylista. La police Great Vibes est fournie sous licence SIL Open Font License (voir OFL.txt).
 
 Pour tester le parcours complet avec Playwright installé, lancer le serveur sur le port 8000, puis exécuter `node tests/game.cjs`. La variable CHROMIUM permet de choisir le navigateur Chromium local.
+
+## Prototype éditorial
+
+Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Les objectifs évaluent le bas. Quatre familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
+
+[Ordinateur](previews/desktop.jpg) · [Mobile](previews/phone.jpg)
