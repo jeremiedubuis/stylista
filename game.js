@@ -18,34 +18,9 @@ const paths={
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)))
 const names=['Inès','Mei','Leïla','Anjali','Lou','Alma','Awa','Clara','Yuna']
-const styles=['Robe midi','Robe longue','Tailleur']
 const shades=['Framboise','Corail','Abricot','Émeraude','Azur','Lavande','Ivoire','Noir']
 const palette=['d32660','ed5548','ffb978','188572','518cca','a383d8','fff3db','342c38']
 const prints=['Uni','Pois','Rayures','Fleurs','Carreaux','Étoiles']
-// Each brief accepts several combinations. The cast never affects the score.
-const jobs=[
- ['Paris en fleurs','Jupe midi · Rose ou lilas · Fleurs',[0],[0,5],[3]],
- ['Nuit à l’Opéra','Jupe longue · Noir ou bleu · Étoiles',[1],[7,4],[5]],
- ['Rive gauche','Pantalon · Tons chauds · Rayures',[2],[0,1,2],[2]],
- ['Goûter rétro','Jupe · Ivoire ou corail · Pois',[0,1],[6,1],[1]],
- ['Galerie moderne','Pantalon · Noir ou ivoire · Géométrie',[2],[7,6],[2,4]],
- ['Bal des jardins','Jupe longue · Vert ou lilas · Fleurs',[1],[3,5],[3]],
- ['Week-end à Nice','Jupe midi ou pantalon · Bleu · Rayures',[0,2],[4],[2]],
- ['Soleil levant','Jupe midi · Abricot ou corail · Uni',[0],[2,1],[0]],
- ['Minuit à Paris','Jupe longue ou pantalon · Noir ou vert · Étoiles',[1,2],[7,3],[5]],
- ['Café crème','Jupe midi · Tons clairs · Carreaux',[0],[6,2,5],[4]],
- ['Premier rang','Pantalon · Rose ou violet · Pois',[2],[0,5],[1]],
- ['Grand final','Jupe longue · Rouge ou rose · Uni',[1],[1,0],[0]],
- ['Danse de printemps','Ballerines · Boucles · Broche',[1],[1,2,3],[1,2,3]],
- ['Street style','Baskets · Lunettes · Ceinture',[3],[1,2,3],[1,2,3]],
- ['Collection capsule','Mocassins · Sac · Collier',[2],[1,2,3],[1,2,3]]
-]
-function goals(j){
- return [[14,11,12],[14,9,13],[14,7,10]][j-12]||[1,2,3]
-}
-function matches(j,i){
- return jobs[j][i+2].includes(state.look[goals(j)[i]])
-}
 function art(name){return Object.assign(new Image(),{src:name+'.webp?v=8'})}
 const outfits=art('outfits'),portraits=art('portraits'),jewels=art('jewels'),shoeArt=art('shoes')
 const images=[outfits,portraits,jewels,shoeArt]
@@ -156,7 +131,7 @@ function choices(el,items,index,decorate){
   b.title=name;b.setAttribute('aria-label',name)
   b.setAttribute('aria-pressed',state.look[index]===i)
   if(state.look[index]===i)b.className='on'
-  b.onclick=()=>{change(state.look.map((v,j)=>j===index||(!tab&&j===index+3)?i:v));el.children[i].focus({preventScroll:true})}
+  b.onclick=()=>{change(state.look.map((v,j)=>j===index?i:(!tab&&j===index+3)?(index===1?sets[i]:i):v));el.children[i].focus({preventScroll:true})}
   decorate(b,i,name);el.append(b)
  })
 }
@@ -166,7 +141,7 @@ function render(){
  who.textContent=names[face];shade.textContent=shades[color];printName.textContent=prints[print]
  undo.disabled=!past.length;redo.disabled=!future.length
  brief.innerHTML=j<0?'<small>Atelier libre</small><b>Carte blanche</b><span>Choisir un défi →</span>':
- '<small>Mission '+String(j+1).padStart(2,'0')+' / 15</small><b>'+jobs[j][0]+'</b><label>Objectifs'+(j<12?' du bas':' de style')+'</label><span>'+jobs[j][1].split(' · ').map((v,i)=>'<em class="'+(matches(j,i)?'met':'')+'">'+v+'</em>').join('')+'</span><footer>'+jobs.map((_,i)=>'<u class="'+(i===j?'here':state.best[i]>=2?'won':'')+'"></u>').join('')+'</footer>'
+ '<small>Mission '+String(j+1).padStart(2,'0')+' / 15</small><b>'+jobs[j][0]+'</b><span class="mood">'+jobs[j][1]+'</span><span class="rating">'+rating(j)+'</span><footer>'+jobs.map((_,i)=>'<u class="'+(i===j?'here':state.best[i]>=2?'won':'')+'"></u>').join('')+'</footer>'
  go.innerHTML=icon('spark')+(j<0?'Ajouter à l’album':'Sur le podium')
  draw(state.look,model)
  wardrobe()
@@ -178,7 +153,7 @@ function change(look){
 }
 function back(){if(past.length){future.push(state.look);state.look=past.pop();update()}}
 function forward(){if(future.length){past.push(state.look);state.look=future.pop();update()}}
-function randomize(){change([state.look[0],...[3,8,6,3,8,6,4,4,4,4,4,4,4,4,8,6,2,3,3].map(n=>Math.floor(Math.random()*n))])}
+function randomize(){change([state.look[0],...[bottoms.length,8,6,tops.length,8,6,4,4,4,4,4,4,4,4,8,6,2,3,3].map(n=>Math.floor(Math.random()*n)),state.look[20]])}
 function popup(html){
  document.querySelector('#body').innerHTML=html
  if(!modal.open)modal.showModal()
@@ -205,13 +180,13 @@ function missions(){
 }
 function present(){
  const {job:j,look}=state
- const checks=j<0?[]:jobs[j].slice(2).map((allowed,i)=>matches(j,i))
- const score=checks.filter(Boolean).length
+ const hits=j<0?[]:inspiration(j)
+ const score=Math.min(3,hits.length)
  if(j>=0)state.best[j]=Math.max(score,state.best[j]||0)
  if(!state.saved.some(l=>String(l)===String(look)))state.saved.unshift(look)
  update()
  popup('<small>Création enregistrée</small><h1>'+(j<0?'Dans ton album':score===3?'Bravo ! ★★★':score===2?'Défi réussi ! ★★':'Encore un essai ?')+'</h1><div class="show"></div>'+
- checks.map((ok,i)=>'<div class="list">'+(ok?'✓ ':'✧ ')+(j<12?['Coupe','Couleur','Motif']:jobs[j][1].split(' · '))[i]+'<span>'+(ok?'Validé':j>=12?'À ajouter':jobs[j][i+2].map(n=>[bottoms,shades,prints][i][n]).join(' ou '))+'</span></div>').join('')+
+ (j<0?'':'<p>'+jobs[j][1]+' · '+rating(j)+'</p><p>'+(hits.length?'Dans le thème · '+hits.join(' · '):'Explore une autre ambiance.')+'</p>'+(score<3?'<p>Essaie une autre coupe, une couleur ou un accessoire. Trois idées dans le thème suffisent.</p>':''))+
  '<p></p>'+(score>=2&&j<jobs.length-1?'<button class="primary" onclick="selectJob('+(j+1)+')">'+((j+1)%3?'Défi suivant':(j===11?'Finale couture':'Nouvel atelier · '+rooms[(j+1)/3]))+' →</button>':score>=2||j<0?'<button class="primary" onclick="album()">Voir ma collection</button>':'')+
  '<button class="list" onclick="modal.close()">Retoucher la création</button>')
  modal.querySelector('.show').append(draw(look,canvas(),true))
@@ -243,6 +218,6 @@ function runway(i){
  modal.querySelector('.show').append(draw(look,canvas(),true))
 }
 function help(){
- popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque critère vaut une étoile. Deux étoiles ouvrent le défi suivant. Vise les 45 étoiles !</p><p>Touche la silhouette pour sélectionner une pièce ou le prénom pour changer de mannequin. Les douze premiers défis portent sur le bas. Pour la finale, associe chaussures et accessoires. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Accessoires, choisis un sac puis son porté, son côté à l’écran sa position et la pose de la main. Dans Parcours, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
+ popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque idée dans le thème vaut une étoile, jusqu’à trois. Deux étoiles ouvrent le défi suivant. Vise les 45 étoiles !</p><p>Touche la silhouette pour sélectionner une pièce ou le prénom pour changer de mannequin. Haut, bas, palette, tissus, accessoires et chaussures peuvent chacun rapporter une étoile. Aucune pièce imposée. L’icône de silhouette permet de changer de morphologie sans changer ta note. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Accessoires, choisis un sac puis son porté, son côté à l’écran, sa position et la pose de la main. Dans Parcours, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
 }
 start().catch(()=>warning.textContent='Impossible de charger les illustrations. Recharge la page.')

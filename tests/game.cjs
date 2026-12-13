@@ -17,7 +17,7 @@ const assert=require('node:assert/strict')
    tx.oncomplete=()=>resolve();tx.onerror=reject
   }))
   await p.reload();await ready()
-  assert.equal(await p.evaluate(()=>state.saved[0].length),20)
+  assert.equal(await p.evaluate(()=>state.saved[0].length),21)
   const click=s=>p.click(s)
   await click('.person');await click('.tile:last-child')
   await click('#undo');await click('#redo')
@@ -35,7 +35,21 @@ const assert=require('node:assert/strict')
   await click('#carry section:nth-child(3) button:last-child')
   await click('#undo');await click('#redo')
   await click('#categories button:nth-child(3)')
-  const solutions=[[0,0,3],[1,4,5],[2,1,2],[0,6,1],[2,7,4],[1,3,3],[0,4,2],[0,2,0],[1,7,5],[0,6,4],[2,0,1],[1,1,0]]
+  // Verify a range of winning looks without assuming the player owns accessories.
+  const variety=await p.evaluate(()=>jobs.map((_,j)=>{
+   const cuts=new Set(),shirts=new Set()
+   let miss=false
+   for(let b=0;b<bottoms.length;b++)for(let t=0;t<tops.length;t++)
+    for(let color=0;color<8;color++)for(let pattern=0;pattern<6;pattern++){
+     const look=expand([0,b,color,pattern,t,color,pattern,0,0,0,0])
+     const score=inspiration(j,look).length
+     if(score>=3){cuts.add(b);shirts.add(t)}
+     if(score<2)miss=true
+    }
+   return [cuts.size,shirts.size,miss]
+  }))
+  for(const [cuts,shirts,miss] of variety)assert.ok(cuts>=8&&shirts>=5&&miss)
+  const solutions=[[0,0,3],[1,4,5],[7,1,5],[0,6,1],[3,7,2],[1,3,3],[8,4,2],[10,2,3],[1,7,5],[9,6,1],[7,0,1],[2,1,0]]
   for(const [i,[cut,color,print]] of solutions.entries()){
    if(i===1){
     await p.reload();await ready()
@@ -43,7 +57,8 @@ const assert=require('node:assert/strict')
     await p.setViewportSize({width:375,height:812})
    }
    assert.match(await p.locator('#scene').getAttribute('style'),new RegExp('room'+Math.floor(i/3)))
-   for(let n=0;n<2&&await p.evaluate(()=>state.look[1])!==cut;n++)await click('.wheel>button:last-child')
+   await click('#browse')
+   await p.locator('dialog .tile').nth(cut).click()
    await p.locator('#colors button').nth(color).click()
    await p.locator('#patterns button').nth(print).click()
    await click('#go')
@@ -51,6 +66,11 @@ const assert=require('node:assert/strict')
    await click('dialog .primary')
   }
   for(const [i,rows] of [[5,6],[3,7],[1,4]].entries()){
+   await click('#categories button:nth-child(3)')
+   await click('#browse')
+   await p.locator('dialog .tile').nth([11,5,12][i]).click()
+   await p.locator('#colors button').nth([4,7,6][i]).click()
+   await p.locator('#patterns button').nth([3,4,0][i]).click()
    await click('#categories button:nth-child(4)')
    for(const row of rows)await click('#pieces div:nth-of-type('+row+') button:nth-child(3)')
    await click('#categories button:last-child')

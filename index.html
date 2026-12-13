@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stylista · Les ateliers</title>
-<link rel="icon" href="room0.webp?v=8"><link rel="stylesheet" href="style.css?v=8">
+<link rel="icon" href="room0.webp?v=9"><link rel="stylesheet" href="style.css?v=9">
 <main>
 <section id="scene">
 <header>
@@ -20,7 +20,7 @@
 <button class="person" onclick="casting()"><span id="who">Préparation…</span></button>
 <button onclick="cycle(1)" aria-label="Mannequin suivant">›</button></div>
 </div>
-<div class="tools"><button data-i="undo" aria-label="Annuler" onclick="back()" id="undo"></button><button data-i="redo" aria-label="Rétablir" onclick="forward()" id="redo"></button>
+<div class="tools"><button id="shape" data-i="user" aria-label="Silhouettes" title="Silhouettes" onclick="silhouettes()"></button><button data-i="undo" aria-label="Annuler" onclick="back()" id="undo"></button><button data-i="redo" aria-label="Rétablir" onclick="forward()" id="redo"></button>
 <button data-i="zoom" aria-label="Zoom" onclick="scene.classList.toggle('closeup')"></button>
 <button data-i="shuffle" aria-label="Tenue aléatoire" onclick="randomize()"></button></div>
 </section>
@@ -30,7 +30,7 @@
 <div id="categories"><button data-i="hanger" onclick="category(0)">Tenues</button><button data-i="shirt" onclick="category(1)">Hauts</button><button data-i="skirt" onclick="category(2)">Bas</button><button data-i="bag" onclick="category(3)">Accessoires</button><button data-i="shoe" onclick="category(4)">Chaussures</button></div>
 <div id="pieces" hidden></div>
 <div id="clothes">
-<div class="wheel"><button aria-label="Coupe précédente" onclick="spin(-1)">‹</button><div id="cuts"></div><button aria-label="Coupe suivante" onclick="spin(1)">›</button></div>
+<div class="wheel"><button aria-label="Coupe précédente" onclick="spin(-1)">‹</button><section class="rail"><div id="cuts"></div><button id="browse" onclick="browseCuts()"></button></section><button aria-label="Coupe suivante" onclick="spin(1)">›</button></div>
 <div class="fabric"><h2>Couleur <span id="shade"></span></h2><div id="colors"></div></div>
 <div class="fabric"><h2>Motif <span id="printName"></span></h2><div id="patterns"></div></div>
 </div></div>
@@ -38,4 +38,4 @@
 </article></main>
 <dialog id="modal"><button class="exit" onclick="modal.close()" aria-label="Fermer">×</button><div id="body"></div></dialog>
 <div id="warning" role="status"></div>
-<script src="hands.js?v=8"></script><script src="carry.js?v=8"></script><script src="details.js?v=8"></script><script src="wardrobe.js?v=8"></script><script src="game.js?v=8"></script></html>
+<script src="themes.js?v=9"></script><script src="tailoring.js?v=9"></script><script src="hands.js?v=9"></script><script src="carry.js?v=9"></script><script src="details.js?v=9"></script><script src="wardrobe.js?v=9"></script><script src="game.js?v=9"></script></html>

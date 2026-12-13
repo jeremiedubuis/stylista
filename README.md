@@ -16,7 +16,9 @@ Pour tester le parcours complet avec Playwright installé, lancer le serveur sur
 
 ## Le vestiaire
 
-Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Les douze premiers défis évaluent le bas. Les trois derniers évaluent les chaussures et les accessoires. Touche les pieds pour choisir entre les classiques et trois modèles personnalisables en huit couleurs. Sept familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
+« Voir tout » ouvre la galerie de 9 hauts, 15 bas ou 15 ensembles. Le bouton Silhouettes dans la barre d’outils permet de choisir une des cinq morphologies pour chaque mannequin. La silhouette est enregistrée avec la tenue et ne change jamais le score. Pour vérifier les coupes, lancer `node tests/fit.cjs` avec le serveur et Chromium. Les planches sont enregistrées dans `/tmp/fit0.jpg` à `/tmp/fit5.jpg`.
+
+Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Chaque défi propose une ambiance. Le haut, le bas, les couleurs, les tissus, les accessoires et les chaussures peuvent chacun rapporter une étoile. Trois idées dans le thème suffisent pour la note maximale. Touche les pieds pour choisir entre les classiques et trois modèles personnalisables en huit couleurs. Sept familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
 
 [Ordinateur](previews/desktop.jpg) · [Mobile](previews/phone.jpg)
 

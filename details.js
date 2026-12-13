@@ -38,7 +38,7 @@ function shoeRack(face,b){
  const title=document.createElement('h2')
  title.textContent=footwear[style]+(style?' · '+shades[color]:'')
  choices(grid,footwear,14,(button,i,label)=>{
-  const preview=garment([face,b,state.look[2],state.look[3]])
+  const preview=garment([face,b<2?b:0,state.look[2],state.look[3]])
   shoes(preview.getContext('2d'),face,b,i,color)
   const crop=canvas();crop.width=200;crop.height=110
   crop.getContext('2d').drawImage(preview,-156,-914)

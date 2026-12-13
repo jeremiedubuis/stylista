@@ -17,10 +17,10 @@ function carryControls(){
  box.append(poses)
  pieces.append(box)
 }
-function carryBag(target,look,show,upper){
+function carryBag(target,look,show,upper,lining){
  const [face,b,,,top,,,bag]=look
  const [mode,side,fit,choice]=look.slice(16)
- const [left,right,grip]=palms[b]
+ const [left,right,grip]=palms[b<2?b:0]
  const sign=side?1:-1
  const hand=side?right:left
  const mid=256
@@ -28,7 +28,7 @@ function carryBag(target,look,show,upper){
  const edge=upper.getContext('2d').getImageData(0,346,512,1).data
  let outer=side?511:0
  while(outer!==256&&edge[4*outer+3]<160)outer-=sign
- const elbow=outer-sign*(top===0?16:21)
+ const elbow=outer-sign*(sleeveCut[top]===0?16:21)
  const wrist=grip-60
  const base=canvas()
  base.width=512;base.height=1024
@@ -39,8 +39,11 @@ function carryBag(target,look,show,upper){
  const raised=(mode===1||mode===5)&&choice===0
  const bent=hip||raised
  const skin=handPalette(c,hand,grip)
- const sleeve=bent?sleeveLayer(upper,elbow,sign,top):null
- if(held||bent)uncover(base.getContext('2d'),hand,grip,sign,b,mid,bent)
+ const sleeve=bent?sleeveLayer(upper,elbow,sign,sleeveCut[top]):null
+ if((held||bent)&&lining){
+  const ctx=base.getContext("2d"),y=bent?365:510,x=side?318:0
+  ctx.clearRect(x,y,194,96+510-y);ctx.drawImage(lining,x,y,194,606-y,x,y,194,606-y)
+ }else if(held||bent)uncover(base.getContext('2d'),hand,grip,sign,b,mid,bent)
  function bentArm(){
   const px=hip?mid+sign*50:shoulder+sign*(mode===5?-14:12)
   const py=hip?411:248
@@ -135,6 +138,7 @@ function carryBag(target,look,show,upper){
   }
   if(bent)bentArm()
   c.restore()
+  fitFigure(target,look[20])
  }
  paint(0)
  const token=target.motion=Symbol()
