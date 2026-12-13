@@ -24,15 +24,11 @@ const assert=require('node:assert/strict')
   await click('#categories button:nth-child(2)');await click('.wheel>button:last-child')
   await click('#categories button:nth-child(4)')
   for(let i=1;i<=4;i++)await click('#pieces div:nth-of-type('+i+') button:nth-child(2)')
-  await click("#carry section:last-child button:nth-child(2)")
-  assert.equal(await p.evaluate(()=>state.look[19]),1)
-  for(let mode=1;mode<=6;mode++){
-   await click('#carry section:first-child button:nth-child('+mode+')')
-   assert.equal(await p.evaluate(()=>state.look[16]),mode-1)
+  assert.equal(await p.locator('#carry').count(),0)
+  for(const bag of [0,2,3,1]){
+   await p.locator('#pieces div:first-of-type button').nth(bag).click()
+   assert.equal(await p.evaluate(()=>state.look[7]),bag)
   }
-  await click('#carry section:first-child button:nth-child(3)')
-  await click('#carry section:nth-child(2) button:first-child')
-  await click('#carry section:nth-child(3) button:last-child')
   await click('#undo');await click('#redo')
   await click('#categories button:nth-child(3)')
   // Verify a range of winning looks without assuming the player owns accessories.
@@ -78,8 +74,7 @@ const assert=require('node:assert/strict')
    await click('#shoeColors button:nth-child(5)')
    if(!i){
     await p.reload();await ready()
-    assert.deepEqual(await p.evaluate(()=>state.look.slice(16,19)),[2,0,2])
-    assert.equal(await p.evaluate(()=>state.look[19]),1)
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(16,20)),[0,1,1,0])
     assert.deepEqual(await p.evaluate(()=>state.look.slice(11,16)),[2,2,0,1,4])
    }
    await click('#go')

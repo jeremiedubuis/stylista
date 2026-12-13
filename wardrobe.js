@@ -11,8 +11,8 @@ const accessories=[
 ]
 function expand(l){const slots=l.length===4?[...l,...l.slice(1)]:[...l]
  while(slots.length<16)slots.push(0)
- if(slots.length===16)slots.push(0,1,1)
- if(slots.length===19)slots.push(0)
+ // Keep the silhouette at index 20 when loading legacy pose settings.
+ slots.splice(16,4,0,1,1,0)
  if(slots.length===20)slots.push(slots[0]%5)
  return slots}
 function accessory(c,row,n,x,y,w){
@@ -22,14 +22,15 @@ function accessory(c,row,n,x,y,w){
 }
 function draw(look,target=canvas(),show=false){
  target.motion=null
- const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain,ears,pin,belt,style,color]=expand(look)
+ look=expand(look)
+ const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain,ears,pin,belt,style,color]=look
  const cut=sleeveCut[t]
  const upper=garment([f,cut,tc,tp])
  styleTop(upper.getContext('2d'),t,tc,tp)
  const ctx=target.getContext('2d')
- let lining
  if(b<2){
   garment([f,b,bc,bp],target)
+  if(bag)uncover(ctx)
   ctx.save()
   const edge=b?'M209 371 Q173 418 155 510 H357 Q339 418 303 371':'M209 371 Q171 410 155 510 H357 Q341 410 303 371'
   ctx.clip(new Path2D('M0 0 H512 V510 H0 Z '+edge+' Z'),'evenodd')
@@ -40,9 +41,8 @@ function draw(look,target=canvas(),show=false){
   const legs=garment([f,0,0,0])
   ctx.drawImage(legs,0,951,512,73,0,951,512,73)
   lowerPiece(ctx,f,b,bc,bp)
-  if(bag){lining=canvas();lining.width=512;lining.height=1024;lining.getContext('2d').drawImage(target,0,0)}
   // Both hands are isolated from the pink skirt, including the thumb gap.
-  for(const sign of [-1,1]){
+  for(const sign of bag?[-1]:[-1,1]){
    ctx.save();ctx.translate(256,0);ctx.scale(sign,1)
    ctx.clip(new Path2D('M102 500 L122 500 L131 552 L124 575 L101 596 L99 588 L112 568 L113 550 L108 569 L100 575 Q95 533 102 500'))
    ctx.drawImage(legs,-256,0);ctx.restore()
@@ -64,8 +64,8 @@ function draw(look,target=canvas(),show=false){
 
  if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?128:72)
  if(glasses)accessory(ctx,2,glasses,x,y,107)
- if(bag)carryBag(target,expand(look),show,upper,lining)
- else fitFigure(target,look[20])
+ fitFigure(target,look[20])
+ if(bag)carryBag(target,look,show)
  return target
 }
 let tab=2
@@ -98,7 +98,6 @@ function wardrobe(){
     button.append(c)
    })
    pieces.append(title,line)
-   if(!row&&state.look[7])carryControls()
   })
   return
  }
