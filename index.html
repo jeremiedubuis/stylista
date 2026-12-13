@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stylista · Atelier de couture</title>
+<link rel="icon" href="flowers.webp">
+<link rel="stylesheet" href="style.css">
+<header><div class="logo">Stylista<sup>✦</sup></div>
+<nav><button class="active" data-i="hanger" onclick="atelier()">Atelier</button><button data-i="cup" onclick="missions()">Défis</button><button data-i="book" onclick="album()">Album</button></nav>
+<aside><strong id="stars"></strong><button data-i="help" aria-label="Aide" onclick="help()"></button></aside></header>
+<main><section id="scene">
+<div class="tools"><button data-i="undo" aria-label="Annuler" onclick="back()" id="undo"></button><button data-i="redo" aria-label="Rétablir" onclick="forward()" id="redo"></button></div>
+<button class="zoom" data-i="zoom" aria-label="Zoom" onclick="scene.classList.toggle('closeup')"></button>
+<canvas id="model"></canvas>
+<button class="person" data-i="user" onclick="casting()"><span id="who"></span> ⌄</button>
+</section>
+<article>
+<button id="brief" onclick="missions()"></button>
+<div class="row"><h1>Ma création</h1><button data-i="shuffle" onclick="randomize()">Aléatoire</button></div>
+<div><h2>Coupe</h2><div id="cuts"></div></div>
+<div><h2>Couleur <span id="shade"></span></h2><div id="colors"></div></div>
+<div><h2>Motif <span id="printName"></span></h2><div id="patterns"></div></div>
+<button id="go" class="primary" data-i="spark" onclick="present()"></button>
+</article></main>
+<dialog id="modal"><button class="exit" onclick="modal.close()" aria-label="Fermer">×</button><div id="body"></div></dialog>
+<div id="warning" role="status"></div>
+<script src="game.js"></script></html>
