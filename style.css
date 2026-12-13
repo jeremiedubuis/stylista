@@ -8,7 +8,7 @@ button:disabled{opacity:.42;cursor:default}
 body:not(.ready) main{pointer-events:none}
 svg{width:21px;height:21px}
 main,#scene{position:relative;height:100dvh;min-height:630px}
-#scene{overflow:hidden;background:center/cover url(room0.webp?v=3)}
+#scene{overflow:hidden;background:center/cover url(room0.webp?v=8)}
 #scene:before{content:'';position:absolute;inset:0;background:linear-gradient(#071717bc,transparent 19%,transparent 73%,#071717bc),linear-gradient(90deg,#08191baa,transparent 38%,transparent 65%,#08191b66)}
 header,nav,.tools,.selector,.wheel,#categories,#colors,#patterns,strong{display:flex;align-items:center}
 header{position:absolute;top:3%;left:3%;right:3%;justify-content:space-between;z-index:3}
@@ -81,7 +81,7 @@ p{line-height:1.55}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
 .tile{flex-direction:column;background:#fff2;padding:8px}
 .tile canvas{height:160px;width:100%;object-fit:contain}
-.show{background:center/cover url(room3.webp?v=3);margin:16px 0;text-align:center;padding:12px;overflow:hidden}
+.show{background:center/cover url(room3.webp?v=8);margin:16px 0;text-align:center;padding:12px;overflow:hidden}
 .show canvas{height:37dvh;max-width:100%;object-fit:contain;animation:walk 1s ease-out}
 @keyframes walk{from{transform:scale(.7);opacity:.2}}
 #warning:not(:empty){position:fixed;bottom:0;background:#111;padding:10px}

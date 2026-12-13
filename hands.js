@@ -10,9 +10,9 @@ function handPalette(ctx,x,y){
  colors.sort((a,b)=>a[0]+a[1]-b[0]-b[1])
  return colors[Math.floor(colors.length*.52)]||[184,106,65]
 }
-const handArt=Object.assign(new Image(),{src:'hands.webp'})
+const handArt=Object.assign(new Image(),{src:'hands.webp?v=8'})
 // Wrist centres on the 3 × 2 sprite sheet. Each tile has a 256px pitch.
-const handTiles={grip:[0,133],pinch:[1,128],wrist:[2,174],clutch:[3,134],hip:[4,134],strap:[5,133]}
+const handTiles={grip:[0,147],pinch:[1,131],wrist:[2,163],clutch:[3,146],hip:[4,137],strap:[5,124]}
 const paintedHands=new Map()
 function handLayer(c,skin,x,y,sign,angle,pose){
  const [tile,axis]=handTiles[pose]
@@ -26,7 +26,7 @@ function handLayer(c,skin,x,y,sign,angle,pose){
   for(let i=0;i<d.length;i+=4){
    const h=i>>9
    d[i+3]=Math.max(0,d[i+3]-4)*Math.min(1,Math.max(0,(h-3)/8))
-   for(let j=0;j<3;j++)d[i+j]=skin[j]+(d[i+j]-[194,114,65][j])*.98
+   for(let j=0;j<3;j++)d[i+j]=skin[j]+(d[i+j]-[250,200,158][j])*.98
   }
   ctx.putImageData(data,0,0)
   paintedHands.set(key,layer)
@@ -40,7 +40,7 @@ function handLayer(c,skin,x,y,sign,angle,pose){
 // Rebuild only the narrow region behind the arm. Follow the actual garment
 // outline below the fingertips and taper towards the waist.
 function uncover(ctx,hand,grip,sign,b,mid,bent){
- const bottom=grip+38
+ const bottom=grip+46
  const start=bent?365:grip-57
  const data=ctx.getImageData(0,start,512,bottom-start+1)
  const d=data.data
@@ -49,9 +49,9 @@ function uncover(ctx,hand,grip,sign,b,mid,bent){
  while(sign*(hem-mid)>60&&d[index(hem,bottom)+3]<160)hem-=sign
  for(let y=start;y<bottom;y++){
   const t=(bottom-y)/(bottom-365)
-  const edge=Math.round(hem+((mid+sign*(b===2?84:73))-hem)*t*(b===2?Math.pow(t,3):.82+.18*t))
+  const edge=Math.round(hem+((mid+sign*(b===2?66:48))-hem)*t*(b===2?Math.pow(t,3):.82+.18*t))
   const depth=Math.min(1,(y-365)/(grip-413))
-  const reach=bent?Math.round((mid+sign*64)*(1-depth)+(hand-sign*27)*depth):hand-sign*26
+  const reach=bent?Math.round((mid+sign*61)*(1-depth)+(hand-sign*27)*depth):hand-sign*26
   for(let x=reach;x>=0&&x<512;x+=sign){
    const dest=index(x,y)
    const mix=Math.min(1,(bottom-y)/9,bent?1:(y-start)/11)
@@ -72,7 +72,7 @@ function sleeveLayer(upper,elbow,sign,top){
  for(let i=0;i<154;i++){
   const t=i/153
   const y=Math.round(top===0?380+t*100:350+t*148)
-  const center=elbow+sign*(top===0?5+10*t:17*t)
+  const center=elbow+sign*(top===0?7+14*t:18*t)
   const radius=top===0?22-10*t:top===1?22+7*Math.sin(t*4):23-5*t
   const round=top===0?52:35
   const cap=i<round?Math.sqrt(1-((round-i)/round)**2):1

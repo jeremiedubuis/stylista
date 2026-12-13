@@ -1,5 +1,5 @@
 // Look slots: model, bottom/style/color/print, top/style/color/print, bag, hair, eyewear, necklace, earrings, brooch, belt, shoes, shoe color.
-const extras=Object.assign(new Image(),{src:'extras.webp'})
+const extras=Object.assign(new Image(),{src:'extras.webp?v=8'})
 const tops=['Manches ballon','Col montant','Blazer']
 const bottoms=['Jupe midi','Jupe longue','Pantalon']
 const accessories=[
@@ -16,24 +16,10 @@ function expand(l){const slots=l.length===4?[...l,...l.slice(1)]:[...l]
  if(slots.length===16)slots.push(0,1,1)
  if(slots.length===19)slots.push(0)
  return slots}
-// Per-sheet anchors measured on the 360 × 240 reference grid.
-const centers=[[-1,-1,-2],[1,0,-2],[0,0,0],[-4,-4,-3],[-1,-3,-5],[-3,-3,-3],[-3,-2,-2],[-5,-2,1],[-1,-1,-1]]
-const eyeHeight=[23,19,19,22,22,25,24,22,24]
 function accessory(c,row,n,x,y,w){
  if(row===3){
-  c.save()
-  c.translate(x,y);c.scale(w/100,w/100)
-  for(let i=0;i<=36;i++){
-   const a=Math.PI*i/36
-   c.beginPath()
-   c.arc(48*Math.cos(a),(n===3?72:40)*Math.sin(a),n===1?4:2.6,0,7)
-   c.fillStyle=n===1?'#fff9e6':'#f6cf75'
-   c.strokeStyle='#503e2855';c.fill();c.stroke()
-  }
-  if(n===3){c.fillStyle='#187976';c.strokeStyle='#ebcc79';c.lineWidth=3;c.beginPath();c.ellipse(0,81,8,13,0,0,7);c.fill();c.stroke()}
-  c.restore();return
- }
- c.drawImage(extras,(n-1)*400,row*400,400,400,x-w/2,y-w/2,w,w)
+  c.drawImage(jewels,(n-1)*418,20,418,312,x-w/2,y,w,w*.72)
+ }else c.drawImage(extras,(n-1)*418+6,row*418+6,406,406,x-w/2,y-w/2,w,w)
 }
 function draw(look,target=canvas(),show=false){
  target.motion=null
@@ -43,42 +29,38 @@ function draw(look,target=canvas(),show=false){
  let upper=target
  if(t!==b||tc!==bc||tp!==bp){
   upper=garment([f,t,tc,tp])
-  // Keep the entire upper silhouette and sleeves. Follow each forearm to the cuff.
-  const waist=f===2?341:350
-  const spread=f===2?87:65
-  // Align sleeves to the hands of the lower layer at the wrist.
-  const cuff=b===2?513:500
-  const side=upper.getContext('2d').getImageData(0,waist,512,cuff-waist)
-  const base=ctx.getImageData(0,waist,512,cuff-waist)
-  const radius=[34,33,33,34,33,34,33,34,34][f]
-  for(let y=0;y<cuff-waist;y++){
-   const k=y/(cuff-waist)
-   for(let x=0;x<512;x++){
-    const dx=x-256-centers[f][b]*4
-    const edge=spread+10+k*(radius*4-spread-32)
-    if(Math.abs(dx)<edge)continue
-    const shift=Math.round(k*(centers[f][t]-centers[f][b])*4)
-    const i=4*(512*y+x),u=i+4*shift
-    let mix=Math.min(1,(cuff-waist-y)/10)
-    // Keep the skirt out of the sleeve cutout.
-    if(t===0&&b!==0&&side.data[u+2]>side.data[u+1]+6)mix=0
-    if(b===0&&t!==0&&base.data[i+2]>base.data[i+1]+6&&!side.data[u+3])mix=0
-    for(let n=0;n<4;n++)base.data[i+n]+=(side.data[u+n]-base.data[i+n])*mix
-   }
-  }
-  ctx.putImageData(base,0,waist)
-  ctx.clearRect(0,0,512,waist)
-  ctx.drawImage(upper,0,0,512,waist,0,0,512,waist)
+  // The three silhouettes share the same belt line and wrist height.
+  // Cut away the original sleeves along the edge of the lower garment.
+  const skirt=[
+   'M209 371 Q171 410 155 510 H357 Q341 410 303 371',
+   'M209 371 Q173 418 155 510 H357 Q339 418 303 371',
+   'M201 371 Q170 412 154 510 H358 Q342 412 311 371'
+  ]
+  ctx.save()
+  ctx.clip(new Path2D('M0 0 H512 V510 H0 Z '+skirt[b]+' Z'),'evenodd')
+  ctx.clearRect(0,0,512,510)
+  ctx.restore()
+  // Keep the jacket pockets with the jacket when wearing a matching suit.
+  const sleeves=[
+   'M0 0 H512 V514 H357 Q337 404 328 371 H184 Q177 415 155 514 H0 Z',
+   'M0 0 H512 V515 H358 L350 473 L329 416 L320 370 H192 L183 416 L162 473 L154 515 H0 Z',
+   'M0 0 H512 V515 H358 L357 480 Q331 395 326 371 H186 Q181 395 155 480 L154 515 H0 Z'
+  ]
+  ctx.save()
+  ctx.clip(new Path2D(t===2&&b===2?
+   'M0 0 H512 V515 H358 L356 480 Q278 518 256 448 Q234 518 156 480 L154 515 H0 Z':sleeves[t]))
+  ctx.drawImage(upper,0,0)
+  ctx.restore()
  }
- const x=256+centers[f][t]*4.267,y=eyeHeight[f]*4.267
+ const x=256,y=100
  shoes(ctx,f,b,style,color)
- if(belt)ornament(ctx,6,belt,x,f===2?341:350,1)
- if(pin)ornament(ctx,5,pin,x-55,230,1)
- if(ears)ornament(ctx,4,ears,x,y+27,1)
- if(chain)accessory(ctx,3,chain,x,180,105)
+ if(belt)ornament(ctx,6,belt,x,362,.78)
+ if(pin)ornament(ctx,5,pin,x-48,229,.84)
+ if(ears)ornament(ctx,4,ears,x,y+19,1)
+ if(chain)accessory(ctx,3,chain,x,181,95)
 
- if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?143:99)
- if(glasses)accessory(ctx,2,glasses,x,y,116)
+ if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?128:72)
+ if(glasses)accessory(ctx,2,glasses,x,y,107)
  if(bag)carryBag(target,expand(look),show,upper)
  return target
 }
@@ -90,7 +72,7 @@ function wardrobe(){
  const j=state.job
  const level=j<0?Math.min(14,state.best.filter(s=>s>=2).length):j
  const room=Math.floor(level/3)
- scene.style.backgroundImage='url(room'+Math.min(room,3)+'.webp?v=3)'
+ scene.style.backgroundImage='url(room'+Math.min(room,3)+'.webp?v=8)'
  locationName.textContent=rooms[room]+' / '+(j<0?'Libre':'Niv. '+(j+1))
  const idx=tab===1?4:1
  const parts=[styles,tops,bottoms]

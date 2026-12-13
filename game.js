@@ -46,7 +46,23 @@ function goals(j){
 function matches(j,i){
  return jobs[j][i+2].includes(state.look[goals(j)[i]])
 }
-const images=names.map((_,i)=>Object.assign(new Image(),{src:i+'.webp?v=3'}))
+function art(name){return Object.assign(new Image(),{src:name+'.webp?v=8'})}
+const outfits=art('outfits'),portraits=art('portraits'),jewels=art('jewels'),shoeArt=art('shoes')
+const images=[outfits,portraits,jewels,shoeArt]
+// Portrait crop, horizontal face centre and chin on the original sheet.
+const heads=[
+ [0,5,442,399,224,389],[450,0,350,409,628,392],[810,0,444,410,1040,393],
+ [40,410,345,410,220,807],[397,425,434,395,623,811],[832,415,417,410,1040,806],
+ [0,832,445,415,220,1224],[409,840,438,411,626,1220],[850,838,404,415,1051,1224]
+]
+const skinTones=[[244,188,135],[252,205,167],[241,168,95],[205,138,88],[253,210,171],[239,172,121],[159,97,62],[253,205,165],[253,209,171]]
+function portrait(ctx,face){
+ const [x,y,w,h,axis,chin]=heads[face]
+ const scale=.393
+ ctx.drawImage(portraits,x,y,w,h,256-(axis-x)*scale,158-(chin-y)*scale,w*scale,h*scale)
+ if(face===6)ctx.clearRect(331,72,30,85)
+ if(face===7)ctx.clearRect(156,0,31,69)
+}
 const canvas=()=>document.createElement('canvas')
 function fabric(n,preview=false){
  const c=canvas(),x=c.getContext('2d',{willReadFrequently:true})
@@ -78,18 +94,23 @@ const fabrics=prints.map((_,i)=>fabric(i))
 function garment([face,cut,color,print],target=canvas(),sample=false){
  const ctx=target.getContext('2d',{willReadFrequently:true})
  target.width=512;target.height=1024
- ctx.drawImage(images[face],512*cut,0,512,1024,0,0,512,1024)
+ ctx.drawImage(outfits,[307,769,1233][cut]-218,146,436,878,38,146,436,878)
+ ctx.clearRect(0,146,234,25);ctx.clearRect(279,146,233,25)
  const data=ctx.getImageData(0,0,512,1024),d=data.data
  const rgb=palette[color].match(/../g).map(s=>parseInt(s,16))
  const pattern=fabrics[print].getContext('2d',{willReadFrequently:true}).getImageData(0,0,64,64).data
  for(let i=0;i<d.length;i+=4){
   if(!d[i+3])continue
   const y=i>>11,x=(i>>2)%512,r=d[i],g=d[i+1],b=d[i+2]
-  const chroma=[Math.min(r-g,b-g),b-r,g-r][cut]
-  const amount=y<160?0:Math.min(1,Math.max(0,(chroma-2)/[19,25,15][cut]))
+  const chroma=[b-g,b-r,g-r][cut]
+  const skin=y<185&&Math.abs(x-256)<23||y>315&&y<600&&Math.abs(x-256)>75||y>830&&cut===0||y>950
+  if(!sample&&skin&&r>g+18&&g>b+14&&g>85){
+   for(let k=0;k<3;k++)d[i+k]*=skinTones[face][k]/[254,206,161][k]
+  }
+  const amount=y<160?0:Math.min(1,Math.max(0,(chroma-2)/[13,20,16][cut]))
   if(sample)d[i+3]*=amount
   if(!amount)continue
-  const light=(r*.3+g*.55+b*.15)/[99,61,65][cut]
+  const light=(r*.3+g*.55+b*.15)/[104,72,61][cut]
   const ink=pattern[((y%64)*64+((x+Math.round(4*Math.sin(y/38)))%64))*4+3]/255
   for(let k=0;k<3;k++){
    let base=rgb[k],v=light<1?base*light:base+(255-base)*Math.min(1,(light-1)*.52)
@@ -98,7 +119,7 @@ function garment([face,cut,color,print],target=canvas(),sample=false){
   }
  }
  ctx.putImageData(data,0,0)
- if(!sample)return target
+ if(!sample){portrait(ctx,face);return target}
  const crop=canvas();crop.width=512;crop.height=855
  crop.getContext('2d',{willReadFrequently:true}).drawImage(target,0,-160)
  return crop
@@ -176,7 +197,7 @@ function casting(){
 function selectJob(j){state.job=j;update();atelier()}
 function missions(){
  popup('<small>Tour de mode</small><h1>Mon parcours</h1><p>Deux étoiles pour passer au défi suivant.</p><button class="primary" onclick="selectJob(-1)">Création libre</button>'+
- rooms.map((room,r)=>'<div class="city" style="background-image:linear-gradient(90deg,#091c20ca,transparent),url(room'+Math.min(r,3)+'.webp?v=3)">'+room+'</div>'+
+ rooms.map((room,r)=>'<div class="city" style="background-image:linear-gradient(90deg,#091c20ca,transparent),url(room'+Math.min(r,3)+'.webp?v=8)">'+room+'</div>'+
  jobs.slice(3*r,3*r+3).map(([name],n)=>{
   const i=3*r+n,locked=i&&!(state.best[i-1]>=2)
   return '<button class="list" onclick="selectJob('+i+')" '+(locked?'disabled':'')+'>'+(i+1)+'. '+name+'<span>'+(locked?'Verrouillé':'★'.repeat(state.best[i]||0)||'Jouer')+'</span></button>'
