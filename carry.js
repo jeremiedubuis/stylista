@@ -15,16 +15,21 @@ function carryControls(){
  const box=document.createElement('section')
  box.id='carry'
  for(const [slot,labels] of [[16,carries],[17,['← Gauche','Droite →']],[18,['Près','Normal','Écarté']]]){
-  if(state.look[16]===5&&slot===17)continue
   const group=document.createElement('section')
   choices(group,labels,slot,(button,i,label)=>button.textContent=label)
   box.append(group)
  }
+ const mode=state.look[16]
+ const labels=mode===0?['Poignée','Pincée','Poignet plié']:mode===3?['En main','Inclinée','Au creux']:['Naturelle','Détendue','Sur la hanche']
+ const poses=document.createElement('section')
+ poses.setAttribute('aria-label','Pose de la main')
+ choices(poses,labels,19,(button,i,label)=>button.textContent=label)
+ box.append(poses)
  pieces.append(box)
 }
 function carryBag(target,look,show){
  const [face,b,,,top,,,bag]=look
- const [mode,side,fit]=look.slice(16)
+ const [mode,side,fit,choice]=look.slice(16)
  const [left,right,grip]=palms[face][b]
  const sign=side?1:-1
  const hand=side?right:left
@@ -36,6 +41,28 @@ function carryBag(target,look,show){
  base.width=512;base.height=1024
  base.getContext('2d').drawImage(target,0,0)
  const c=target.getContext('2d')
+ const held=mode===0||mode===3
+ const hip=!held&&choice===2
+ const raised=mode===1&&choice===0
+ const bent=hip||raised
+ const skin=handPalette(c,hand,grip)
+ const sleeve=bent?sleeveLayer(base,hand,grip,sign,top):null
+ if(held||bent)uncover(base.getContext('2d'),hand,grip,sign,b,mid,bent)
+ function bentArm(){
+  const px=hip?mid+sign*64:shoulder+sign*12
+  const py=hip?402:248
+  const ex=elbow+sign*3,ey=358
+  const angle=Math.atan2(ex-px,py-ey)
+  const length=Math.hypot(ex-px,py-ey)
+  c.save();c.translate(ex,ey);c.rotate(angle)
+  c.shadowColor='#21070988';c.shadowBlur=5
+  c.drawImage(sleeve,-35,-24,70,length-13)
+  c.restore()
+  const pose=hip?'hip':'strap'
+  handLayer(c,skin,px,py,sign,angle*sign,pose,false)
+  if(raised)strap(px-sign*5,py-29,px,py,px+sign*6,py+27)
+  handLayer(c,skin,px,py,sign,angle*sign,pose,true)
+ }
  const trim=['','#aa1646','#925124','#27202a'][bag]
  function strap(x,y,cx,cy,endX,endY){
   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(cx,cy,endX,endY)
@@ -57,7 +84,7 @@ function carryBag(target,look,show){
    for(const s of [-1,1])strap(mid+s*82,198,mid+s*(44+offset),256,mid+s*104,347)
   }else{
    // In hand and clutch poses the wrist rotates about the elbow.
-   const held=mode===0||mode===3
+
    const angle=held?sign*((mode===3?-.093:0)+offset/222+swing*.32):0
    const dx= Math.max(84-hand,Math.min(428-hand,Math.sin(angle)*(grip-350)))
    const x=held?hand+dx:mode===4?Math.max(76,Math.min(436,elbow+sign*(18+offset))):mid+sign*(105+offset)
@@ -87,8 +114,13 @@ function carryBag(target,look,show){
     }
     c.restore()
    }
-   c.save();c.translate(x,y)
-   c.rotate(held&&mode===3?sign*.22:swing)
+   const pose=mode===3?'clutch':['grip','pinch','wrist'][choice]
+   const tilt=mode===3?[.1,.35,-.24][choice]:[0,.13,-.31][choice]
+   const px=x-sign*(Math.sin(tilt)*41+3)
+   const py=y-5
+   if(held)handLayer(c,skin,px,py,sign,tilt,pose,false)
+   c.save();c.translate(held?px:x,held?py:y)
+   c.rotate(mode===3?sign*tilt:swing)
    if(mode===0)accessory(c,0,bag,0,w*(.5-.14),w)
    else{
     const height=mode===3?85:98
@@ -103,13 +135,10 @@ function carryBag(target,look,show){
     if(mode===1)strap(origin,196,elbow+sign*22,265,x+sign*54,y+9+sign*54*swing)
    }
    c.shadowColor='transparent'
-   if(held){
-    // Only the fingers overlap the handle. Use the same offset as the palm.
-    c.beginPath();c.rect(0,grip-23,512,56);c.clip()
-    c.translate(Math.round(dx),0)
-   }
-   c.clip(arm);c.drawImage(base,0,0)
+   if(held)handLayer(c,skin,px,py,sign,tilt,pose,true)
+   else if(!bent){c.clip(arm);c.drawImage(base,0,0)}
   }
+  if(bent)bentArm()
   c.restore()
  }
  paint(0)

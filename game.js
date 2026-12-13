@@ -157,7 +157,7 @@ function change(look){
 }
 function back(){if(past.length){future.push(state.look);state.look=past.pop();update()}}
 function forward(){if(future.length){past.push(state.look);state.look=future.pop();update()}}
-function randomize(){change([state.look[0],...[3,8,6,3,8,6,4,4,4,4,4,4,4,4,8,6,2,3].map(n=>Math.floor(Math.random()*n))])}
+function randomize(){change([state.look[0],...[3,8,6,3,8,6,4,4,4,4,4,4,4,4,8,6,2,3,3].map(n=>Math.floor(Math.random()*n))])}
 function popup(html){
  document.querySelector('#body').innerHTML=html
  if(!modal.open)modal.showModal()
@@ -222,6 +222,6 @@ function runway(i){
  modal.querySelector('.show').append(draw(look,canvas(),true))
 }
 function help(){
- popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque critère vaut une étoile. Deux étoiles ouvrent le défi suivant. Vise les 45 étoiles !</p><p>Touche la silhouette pour sélectionner une pièce ou le prénom pour changer de mannequin. Les douze premiers défis portent sur le bas. Pour la finale, associe chaussures et accessoires. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Accessoires, choisis un sac puis son porté, son côté à l’écran et sa position. Dans Parcours, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
+ popup('<h1>Bienvenue !</h1><p>Compose une tenue en suivant le thème. Chaque critère vaut une étoile. Deux étoiles ouvrent le défi suivant. Vise les 45 étoiles !</p><p>Touche la silhouette pour sélectionner une pièce ou le prénom pour changer de mannequin. Les douze premiers défis portent sur le bas. Pour la finale, associe chaussures et accessoires. Utilise Tenues pour assortir les deux pièces, puis personnalise le haut et les accessoires. Un nouvel atelier s’ouvre tous les trois niveaux.</p><p>Dans Accessoires, choisis un sac puis son porté, son côté à l’écran sa position et la pose de la main. Dans Parcours, choisis Création libre pour créer sans consigne. Présente tes tenues pour préparer ton défilé dans l’album.</p><p>Ta partie reste dans ce navigateur sur cet appareil.</p><button class="primary" onclick="modal.close()">À moi de jouer</button>')
 }
 start().catch(()=>warning.textContent='Impossible de charger les illustrations. Recharge la page.')

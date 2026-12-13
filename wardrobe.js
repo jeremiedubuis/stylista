@@ -14,6 +14,7 @@ const accessories=[
 function expand(l){const slots=l.length===4?[...l,...l.slice(1)]:[...l]
  while(slots.length<16)slots.push(0)
  if(slots.length===16)slots.push(0,1,1)
+ if(slots.length===19)slots.push(0)
  return slots}
 // Per-sheet anchors measured on the 360 × 240 reference grid.
 const centers=[[-1,-1,-2],[1,0,-2],[0,0,0],[-4,-4,-3],[-1,-3,-5],[-3,-3,-3],[-3,-2,-2],[-5,-2,1],[-1,-1,-1]]

@@ -170,3 +170,4 @@ h2 span{float:none;display:block;font-size:12px;margin-top:4px}
 #scene:not(.closeup) #model{animation:breathe 4s ease-in-out infinite}
 @keyframes breathe{50%{scale:1 1.004}}
 }
+#carry section:last-child{grid-column:1/-1}
