@@ -85,7 +85,7 @@ function shoeRack(face,b){
  choices(swatches,shades,15,(button,i)=>{
   if(!style){button.classList.remove("on");button.setAttribute("aria-pressed",false)}
   button.style.background='#'+palette[i]
-  button.onclick=()=>change([...state.look.slice(0,14),style||1,i])
+  button.onclick=()=>change([...state.look.slice(0,14),style||1,i,...state.look.slice(16)])
  })
  pieces.replaceChildren(title,grid,swatches)
 }

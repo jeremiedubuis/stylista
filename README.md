@@ -19,3 +19,5 @@ Pour tester le parcours complet avec Playwright installé, lancer le serveur sur
 Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et Bas permettent de choisir chaque pièce, couleur et motif séparément. Tenues applique les choix aux deux pièces. Les douze premiers défis évaluent le bas. Les trois derniers évaluent les chaussures et les accessoires. Touche les pieds pour choisir entre les classiques et trois modèles personnalisables en huit couleurs. Sept familles d’accessoires peuvent se superposer. Les ateliers changent aux niveaux 4, 7 et 10.
 
 [Ordinateur](previews/desktop.jpg) · [Mobile](previews/phone.jpg)
+
+Dans Accessoires, sélectionne un sac pour choisir le porté (main, épaule, croisé, pochette, coude ou dos), le côté à l’écran et la position. Ces réglages suivent chaque création dans l’album et au défilé.

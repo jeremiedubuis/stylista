@@ -13,6 +13,7 @@ const accessories=[
 ]
 function expand(l){const slots=l.length===4?[...l,...l.slice(1)]:[...l]
  while(slots.length<16)slots.push(0)
+ if(slots.length===16)slots.push(0,1,1)
  return slots}
 // Per-sheet anchors measured on the 360 × 240 reference grid.
 const centers=[[-1,-1,-2],[1,0,-2],[0,0,0],[-4,-4,-3],[-1,-3,-5],[-3,-3,-3],[-3,-2,-2],[-5,-2,1],[-1,-1,-1]]
@@ -33,7 +34,8 @@ function accessory(c,row,n,x,y,w){
  }
  c.drawImage(extras,(n-1)*400,row*400,400,400,x-w/2,y-w/2,w,w)
 }
-function draw(look,target=canvas()){
+function draw(look,target=canvas(),show=false){
+ target.motion=null
  const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain,ears,pin,belt,style,color]=expand(look)
  garment([f,b,bc,bp],target)
  const ctx=target.getContext('2d')
@@ -72,9 +74,10 @@ function draw(look,target=canvas()){
  if(pin)ornament(ctx,5,pin,x-55,230,1)
  if(ears)ornament(ctx,4,ears,x,y+27,1)
  if(chain)accessory(ctx,3,chain,x,180,105)
- if(bag)accessory(ctx,0,bag,396+centers[f][b]*4,639,184)
+
  if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?143:99)
  if(glasses)accessory(ctx,2,glasses,x,y,116)
+ if(bag)carryBag(target,expand(look),show)
  return target
 }
 let tab=2
@@ -107,6 +110,7 @@ function wardrobe(){
     button.append(c)
    })
    pieces.append(title,line)
+   if(!row&&state.look[7])carryControls()
   })
   return
  }

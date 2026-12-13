@@ -17,13 +17,21 @@ const assert=require('node:assert/strict')
    tx.oncomplete=()=>resolve();tx.onerror=reject
   }))
   await p.reload();await ready()
-  assert.equal(await p.evaluate(()=>state.saved[0].length),16)
+  assert.equal(await p.evaluate(()=>state.saved[0].length),19)
   const click=s=>p.click(s)
   await click('.person');await click('.tile:last-child')
   await click('#undo');await click('#redo')
   await click('#categories button:nth-child(2)');await click('.wheel>button:last-child')
   await click('#categories button:nth-child(4)')
   for(let i=1;i<=4;i++)await click('#pieces div:nth-of-type('+i+') button:nth-child(2)')
+  for(let mode=1;mode<=6;mode++){
+   await click('#carry section:first-child button:nth-child('+mode+')')
+   assert.equal(await p.evaluate(()=>state.look[16]),mode-1)
+  }
+  await click('#carry section:first-child button:nth-child(3)')
+  await click('#carry section:nth-child(2) button:first-child')
+  await click('#carry section:last-child button:last-child')
+  await click('#undo');await click('#redo')
   await click('#categories button:nth-child(3)')
   const solutions=[[0,0,3],[1,4,5],[2,1,2],[0,6,1],[2,7,4],[1,3,3],[0,4,2],[0,2,0],[1,7,5],[0,6,4],[2,0,1],[1,1,0]]
   for(const [i,[cut,color,print]] of solutions.entries()){
@@ -48,7 +56,8 @@ const assert=require('node:assert/strict')
    await click('#shoeColors button:nth-child(5)')
    if(!i){
     await p.reload();await ready()
-    assert.deepEqual(await p.evaluate(()=>state.look.slice(11)),[2,2,0,1,4])
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(16)),[2,0,2])
+    assert.deepEqual(await p.evaluate(()=>state.look.slice(11,16)),[2,2,0,1,4])
    }
    await click('#go')
    assert.equal(await p.locator('#stars').innerText(),String(39+i*3))
