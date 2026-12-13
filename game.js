@@ -116,7 +116,7 @@ function save(){
  }catch{offline()}
 }
 async function start(){
- await Promise.all([...images,extras].map(i=>i.decode()))
+ await Promise.all([...images,extras,handArt].map(i=>i.decode()))
  try{
   const req=indexedDB.open('stylista',1)
   req.onupgradeneeded=()=>req.result.createObjectStore('atelier')

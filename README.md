@@ -23,3 +23,5 @@ Touche la silhouette ou utilise les flèches du vestiaire. Les onglets Hauts et 
 Dans Accessoires, sélectionne un sac pour choisir le porté (main, épaule, croisé, pochette, coude ou dos), le côté à l’écran et la position. Ces réglages suivent chaque création dans l’album et au défilé.
 
 La dernière ligne du sélecteur de sac règle la pose de la main. Le porté Main propose une prise par la poignée, une prise pincée ou un poignet plié. Le porté Pochette propose trois inclinaisons. Avec le porté Épaule, la pose naturelle saisit la bandoulière. Les autres portés permettent aussi de poser la main sur la hanche. Sans sac, les bras reprennent la pose originale.
+
+Pour vérifier les poses, lancer `node tests/poses.cjs` avec le même serveur et Chromium que les tests du parcours. Les 18 planches dans `/tmp/poses` (ou le dossier défini par CAPTURES) couvrent les 324 combinaisons de sac, porté, côté, écart et pose. Les mannequins et les vêtements varient entre les cases. Chaque ligne représente une pose. Les trois colonnes de gauche puis les trois de droite montrent les écarts croissants pour chaque côté.

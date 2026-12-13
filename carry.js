@@ -27,7 +27,7 @@ function carryControls(){
  box.append(poses)
  pieces.append(box)
 }
-function carryBag(target,look,show){
+function carryBag(target,look,show,upper){
  const [face,b,,,top,,,bag]=look
  const [mode,side,fit,choice]=look.slice(16)
  const [left,right,grip]=palms[face][b]
@@ -35,7 +35,10 @@ function carryBag(target,look,show){
  const hand=side?right:left
  const mid=256+centers[face][top]*4
  const shoulder=mid+sign*86
- const elbow=hand-sign*19
+ const edge=upper.getContext('2d').getImageData(0,346,512,1).data
+ let outer=side?511:0
+ while(outer!==256&&edge[4*outer+3]<160)outer-=sign
+ const elbow=outer-sign*22
  const wrist=grip-60
  const base=canvas()
  base.width=512;base.height=1024
@@ -43,15 +46,15 @@ function carryBag(target,look,show){
  const c=target.getContext('2d')
  const held=mode===0||mode===3
  const hip=!held&&choice===2
- const raised=mode===1&&choice===0
+ const raised=(mode===1||mode===5)&&choice===0
  const bent=hip||raised
  const skin=handPalette(c,hand,grip)
- const sleeve=bent?sleeveLayer(base,hand,grip,sign,top):null
+ const sleeve=bent?sleeveLayer(upper,elbow,sign,top):null
  if(held||bent)uncover(base.getContext('2d'),hand,grip,sign,b,mid,bent)
  function bentArm(){
-  const px=hip?mid+sign*64:shoulder+sign*12
-  const py=hip?402:248
-  const ex=elbow+sign*3,ey=358
+  const px=hip?mid+sign*50:shoulder+sign*(mode===5?-14:12)
+  const py=hip?411:248
+  const ex=elbow,ey=358
   const angle=Math.atan2(ex-px,py-ey)
   const length=Math.hypot(ex-px,py-ey)
   c.save();c.translate(ex,ey);c.rotate(angle)
@@ -59,9 +62,8 @@ function carryBag(target,look,show){
   c.drawImage(sleeve,-35,-24,70,length-13)
   c.restore()
   const pose=hip?'hip':'strap'
-  handLayer(c,skin,px,py,sign,angle*sign,pose,false)
-  if(raised)strap(px-sign*5,py-29,px,py,px+sign*6,py+27)
-  handLayer(c,skin,px,py,sign,angle*sign,pose,true)
+
+  handLayer(c,skin,px,py,sign,angle*sign,pose)
  }
  const trim=['','#aa1646','#925124','#27202a'][bag]
  function strap(x,y,cx,cy,endX,endY){
@@ -115,27 +117,30 @@ function carryBag(target,look,show){
     c.restore()
    }
    const pose=mode===3?'clutch':['grip','pinch','wrist'][choice]
-   const tilt=mode===3?[.1,.35,-.24][choice]:[0,.13,-.31][choice]
-   const px=x-sign*(Math.sin(tilt)*41+3)
+   const tilt=mode===3?[.1,.32,-.22][choice]:[0,.1,-.12][choice]
+   const px=hand+dx*.79-sign*(Math.sin(tilt)*44+3)
    const py=y-5
-   if(held)handLayer(c,skin,px,py,sign,tilt,pose,false)
-   c.save();c.translate(held?px:x,held?py:y)
+   c.save();c.translate(held?px-sign*({grip:4,pinch:13,wrist:23,clutch:3}[pose]):x,held?py-(pose==='pinch'?4:0):y)
    c.rotate(mode===3?sign*tilt:swing)
    if(mode===0)accessory(c,0,bag,0,w*(.5-.14),w)
    else{
     const height=mode===3?85:98
     const start=mode===3?-21:mode===4?113:0
-    if(mode===4)strap(-56,start+8,-10,-111,56,start+8)
+    if(mode===4){
+     const pivot=elbow-x
+     strap(-52,start+12,-68,12,pivot,-3)
+     strap(pivot,-3,68,12,52,start+12)
+    }
     c.drawImage(extras,(bag-1)*400,mode===3?178:169,400,221,-w/2,start,w,height)
    }
    c.restore()
    if(mode===1||mode===2){
     const origin=mode===1?shoulder:mid-sign*80
-    strap(origin,196,mode===1?elbow:mid,302,x-sign*52-swing*9,y+8-sign*52*swing)
-    if(mode===1)strap(origin,196,elbow+sign*22,265,x+sign*54,y+9+sign*54*swing)
+    strap(origin,196,mode===1?elbow:mid,302,x-sign*49-swing*9,y+16-sign*49*swing)
+    if(mode===1)strap(origin,196,elbow+sign*22,265,x+sign*49,y+16+sign*49*swing)
    }
    c.shadowColor='transparent'
-   if(held)handLayer(c,skin,px,py,sign,tilt,pose,true)
+   if(held)handLayer(c,skin,px,py,sign,tilt,pose)
    else if(!bent){c.clip(arm);c.drawImage(base,0,0)}
   }
   if(bent)bentArm()

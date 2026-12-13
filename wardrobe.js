@@ -40,8 +40,9 @@ function draw(look,target=canvas(),show=false){
  const [f,b,bc,bp,t,tc,tp,bag,hair,glasses,chain,ears,pin,belt,style,color]=expand(look)
  garment([f,b,bc,bp],target)
  const ctx=target.getContext('2d')
+ let upper=target
  if(t!==b||tc!==bc||tp!==bp){
-  const upper=garment([f,t,tc,tp])
+  upper=garment([f,t,tc,tp])
   // Keep the entire upper silhouette and sleeves. Follow each forearm to the cuff.
   const waist=f===2?341:350
   const spread=f===2?87:65
@@ -78,7 +79,7 @@ function draw(look,target=canvas(),show=false){
 
  if(hair)accessory(ctx,1,hair,x+(hair===3?0:64),hair===3?41:55,hair===3?143:99)
  if(glasses)accessory(ctx,2,glasses,x,y,116)
- if(bag)carryBag(target,expand(look),show)
+ if(bag)carryBag(target,expand(look),show,upper)
  return target
 }
 let tab=2
